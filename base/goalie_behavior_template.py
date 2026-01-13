@@ -45,6 +45,8 @@ class GoalieBehaviorOutput:
     metadata: Dict[str, object] = field(default_factory=dict)
 
     def apply(self, agent: "PlayerAgent") -> bool:
+        # Output information by mapping the decision to concrete agent actions.
+        # This adapter is where behavior outputs become executed commands.
         if self.action is GoalieActionType.GO_TO_POINT and self.target_point is not None:
             log.debug_client().set_target(self.target_point)
             return GoToPoint(self.target_point, 0.2, self.dash_power).execute(agent)
@@ -54,11 +56,15 @@ class GoalieBehaviorOutput:
 
 
 class GoalieBehaviorTemplate:
+    # Input: a GoalieBehaviorInput snapshot built from the agent world model.
+    # Output: a GoalieBehaviorOutput that describes the chosen action and parameters.
     def decide(self, behavior_input: GoalieBehaviorInput) -> GoalieBehaviorOutput:
         return GoalieBehaviorOutput(action=GoalieActionType.IDLE)
 
 
 def build_goalie_behavior_input(agent: "PlayerAgent") -> GoalieBehaviorInput:
+    # Receive information by pulling a consistent snapshot from the agent's world model.
+    # This function is the single entry point for building the decision input.
     wm = agent.world()
     return GoalieBehaviorInput(
         world=wm,
